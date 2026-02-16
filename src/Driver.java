@@ -2,8 +2,8 @@ class Node {
     String data;
     Node next;
 
-    Node(String data) {
-        this.data = data;
+    Node(String dataa) {
+        data = dataa;
         next = null;
     }
 }
@@ -11,86 +11,95 @@ class Node {
 class Llist {
     Node head;
 
-    // Adds to end
     void add(String value) {
         Node n = new Node(value);
+
         if (head == null) {
             head = n;
-            return;
+        } else {
+            Node h = head;
+            while (h.next != null) {
+                h = h.next;
+            }
+            h.next = n;
         }
-        tail().next = n;
     }
 
-    // Split into equal halves; return the second half
     Llist split() {
-        int n = count();
-        if (n == 0) return new Llist();
-        if (n % 2 != 0) throw new IllegalStateException("Even number of names required.");
-        return splitAt(n / 2);
+        Llist second = new Llist();
+
+        int count = 0;
+        Node h = head;
+        while (h != null) {
+            count++;
+            h = h.next;
+        }
+
+        int half = count / 2;
+
+        Node prev = null;
+        h = head;
+
+        for (int i = 0; i < half; i++) {
+            prev = h;
+            h = h.next;
+        }
+
+        second.head = h;
+        if (prev != null) {
+            prev.next = null;
+        }
+
+        return second;
     }
 
-    // Merge other ends of the lists
     void merge(Llist other) {
-        if (other == null || other.head == null) return;
         if (head == null) {
             head = other.head;
-            other.head = null;
             return;
         }
-        tail().next = other.head;
-        other.head = null;
+
+        Node h = head;
+        while (h.next != null) {
+            h = h.next;
+        }
+
+        h.next = other.head;
+        other.head = null; // empty second list after merge
     }
 
-    // Display list elements.
     void traverse() {
-        if (head == null) {
-            System.out.println("(empty)");
-            return;
-        }
-        for (Node c = head; c != null; c = c.next) {
-            System.out.print(c.data);
-            System.out.print(c.next == null ? "\n" : " -> ");
-        }
-    }
+        Node h = head;
 
-    // Node counter
-    private int count() {
-        int n = 0;
-        for (Node c = head; c != null; c = c.next) n++;
-        return n;
-    }
-
-    // Return tailend of node.
-    private Node tail() {
-        Node c = head;
-        while (c.next != null) c = c.next;
-        return c;
-    }
-
-    // Splitter
-    private Llist splitAt(int half) {
-        Llist second = new Llist();
-        Node prev = null, c = head;
-        for (int i = 0; i < half; i++) {
-            prev = c;
-            c = c.next;
+        while (h != null) {
+            System.out.print(h.data);
+            if (h.next != null) {
+                System.out.print(" -> ");
+            }
+            h = h.next;
         }
-        second.head = c;
-        prev.next = null;
-        return second;
+        System.out.println();
     }
 }
 
-public class Driver {
+class Driver {
     public static void main(String[] args) throws java.io.IOException {
-        String file = "input.txt"; // in same project folder
 
+        String file = "input.txt";
         Llist first = new Llist();
-        readFile(file, first);
+
+        java.util.Scanner input =
+                new java.util.Scanner(new java.io.File(file));
+
+        while (input.hasNext()) {
+            first.add(input.next());
+        }
+
+        input.close();
 
         Llist second = first.split();
 
-        System.out.println("After split:");
+        System.out.println("After Split:");
         System.out.print("myList1: ");
         first.traverse();
         System.out.print("myList2: ");
@@ -98,26 +107,10 @@ public class Driver {
 
         first.merge(second);
 
-        System.out.println("\nAfter merge:");
-        System.out.print("merged : ");
+        System.out.println("\nAfter Merge:");
+        System.out.print("Merged List: ");
         first.traverse();
         System.out.print("myList2: ");
-        second.traverse(); // empty after merge by design
-    }
-
-    // Reaads the namnes
-    private static void readFile(String file, Llist list) throws java.io.IOException {
-        java.util.Scanner sc = new java.util.Scanner(new java.io.File(file));
-        while (sc.hasNextLine()) {
-            String line = sc.nextLine().trim();
-            if (line.length() == 0) continue;
-
-            String[] parts = line.split(",");
-            for (int i = 0; i < parts.length; i++) {
-                String name = parts[i].trim();
-                if (name.length() > 0) list.add(name);
-            }
-        }
-        sc.close();
+        second.traverse();
     }
 }
